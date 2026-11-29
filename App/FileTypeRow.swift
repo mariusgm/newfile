@@ -13,6 +13,7 @@ struct FileTypeRow: View {
     @State private var showTemplateEditor = false
     @State private var extError: String? = nil
     @FocusState private var extFocused: Bool
+    @FocusState private var baseNameFocused: Bool
 
     static let handleColumnWidth: CGFloat = 20
     static let toggleColumnWidth: CGFloat = 20
@@ -24,6 +25,9 @@ struct FileTypeRow: View {
             fieldsRow
             if let heldSavedExt {
                 heldNotice(heldSavedExt)
+            } else if extFocused || baseNameFocused,
+                      let preview = FilenameGenerator.preview(baseName: entry.baseName, ext: entry.ext) {
+                filenamePreview(preview)
             }
         }
         .padding(.vertical, 4)
@@ -49,6 +53,24 @@ struct FileTypeRow: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+    }
+
+    /// Secondary line, shown while the extension or filename field is being
+    /// edited: the first file Finder would create from the current values.
+    /// Same naming rule as the extension (FilenameGenerator.filename).
+    private func filenamePreview(_ preview: FilenameGenerator.Preview) -> some View {
+        (Text("Creates: ")
+         + Text(preview.filename).font(.system(.caption, design: .monospaced))
+         + Text(preview.isHidden ? " · hidden file" : ""))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+            .help("If a file with this name already exists, the new file gets a number.")
+            .accessibilityLabel(preview.isHidden
+                ? "Creates \(preview.filename), a hidden file"
+                : "Creates \(preview.filename)")
     }
 
     private var fieldsRow: some View {
@@ -81,6 +103,7 @@ struct FileTypeRow: View {
                 prompt: Text(entry.ext.isEmpty ? "filename" : ".\(entry.ext)")
             )
             .textFieldStyle(.roundedBorder)
+            .focused($baseNameFocused)
             .frame(maxWidth: .infinity)
             .help("Filename for the created file. Blank creates a dotfile.")
 
