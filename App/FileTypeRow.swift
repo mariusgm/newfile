@@ -6,10 +6,14 @@ struct FileTypeRow: View {
     /// Supplied by the container; attaches drag-reorder to the handle only,
     /// so drags inside text fields never start a row move.
     let onReorderDrag: (() -> NSItemProvider)?
+    /// Set while this row's extension field is invalid and Finder keeps using
+    /// the last saved version; names that saved extension.
+    var heldSavedExt: String? = nil
 
     @State private var showTemplateEditor = false
     @State private var extError: String? = nil
     @FocusState private var extFocused: Bool
+    @FocusState private var baseNameFocused: Bool
 
     static let handleColumnWidth: CGFloat = 20
     static let toggleColumnWidth: CGFloat = 20
@@ -17,6 +21,59 @@ struct FileTypeRow: View {
     static let deleteColumnWidth: CGFloat = 24
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            fieldsRow
+            if let heldSavedExt {
+                heldNotice(heldSavedExt)
+            } else if extFocused || baseNameFocused,
+                      let preview = FilenameGenerator.preview(baseName: entry.baseName, ext: entry.ext) {
+                filenamePreview(preview)
+            }
+        }
+        .padding(.vertical, 4)
+        .sheet(isPresented: $showTemplateEditor) {
+            TemplateEditorSheet(extLabel: entry.ext, template: $entry.template)
+        }
+        .onAppear {
+            // A just-added custom row (no extension yet) is ready to type into.
+            // Set on the next run-loop turn: set during onAppear, the request
+            // was dropped and focus fell to the window's first text field.
+            if !entry.isBuiltIn && entry.ext.isEmpty {
+                DispatchQueue.main.async { extFocused = true }
+            }
+        }
+    }
+
+    /// Secondary line aligned with the extension field. Only shown while an
+    /// edit is invalid, so the user knows nothing was lost.
+    private func heldNotice(_ savedExt: String) -> some View {
+        (Text("Finder keeps using ")
+         + Text(".\(savedExt)").font(.system(.caption, design: .monospaced))
+         + Text(" until this extension is valid."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+    }
+
+    /// Secondary line, shown while the extension or filename field is being
+    /// edited: the first file Finder would create from the current values.
+    /// Same naming rule as the extension (FilenameGenerator.filename).
+    private func filenamePreview(_ preview: FilenameGenerator.Preview) -> some View {
+        (Text("Creates: ")
+         + Text(preview.filename).font(.system(.caption, design: .monospaced))
+         + Text(preview.isHidden ? " · hidden file" : ""))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+            .help("If a file with this name already exists, the new file gets a number.")
+            .accessibilityLabel(preview.isHidden
+                ? "Creates \(preview.filename), a hidden file"
+                : "Creates \(preview.filename)")
+    }
+
+    private var fieldsRow: some View {
         HStack(spacing: 8) {
             dragHandle
                 .frame(width: Self.handleColumnWidth)
@@ -46,6 +103,7 @@ struct FileTypeRow: View {
                 prompt: Text(entry.ext.isEmpty ? "filename" : ".\(entry.ext)")
             )
             .textFieldStyle(.roundedBorder)
+            .focused($baseNameFocused)
             .frame(maxWidth: .infinity)
             .help("Filename for the created file. Blank creates a dotfile.")
 
@@ -54,18 +112,6 @@ struct FileTypeRow: View {
 
             deleteColumn
                 .padding(.leading, 4)
-        }
-        .padding(.vertical, 4)
-        .sheet(isPresented: $showTemplateEditor) {
-            TemplateEditorSheet(extLabel: entry.ext, template: $entry.template)
-        }
-        .onAppear {
-            // A just-added custom row (no extension yet) is ready to type into.
-            // Set on the next run-loop turn: set during onAppear, the request
-            // was dropped and focus fell to the window's first text field.
-            if !entry.isBuiltIn && entry.ext.isEmpty {
-                DispatchQueue.main.async { extFocused = true }
-            }
         }
     }
 
