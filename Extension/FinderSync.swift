@@ -13,6 +13,11 @@ final class FinderSync: FIFinderSync {
     // so the action handler looks the entry up by tag instead.
     private var menuEntrySnapshot: [FileTypeEntry] = []
 
+    // Landing folder fixed when an items menu (#31) is built: the action callback can't tell which
+    // menu kind it came from, and by then Finder's selection may have moved on. nil for every other
+    // menu, which keep resolving the folder at click time as before.
+    private var menuTargetDirectory: URL?
+
     override init() {
         super.init()
         FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/")]
@@ -34,17 +39,36 @@ final class FinderSync: FIFinderSync {
     override func menu(for menu: FIMenuKind) -> NSMenu? {
         switch menu {
         case .contextualMenuForItems:
-            return nil
+            return buildItemsMenu()
         case .toolbarItemMenu:
             return buildToolbarMenu()
         default:
+            // Window background and sidebar: unchanged.
             return buildContextMenu()
         }
+    }
+
+    /// Right-click on files or folders (#31): the same rows as the window background, creating beside
+    /// the clicked items. No rows when the folder is ambiguous (`ItemMenuTarget`).
+    private func buildItemsMenu() -> NSMenu? {
+        let controller = FIFinderSyncController.default()
+        guard let directory = ItemMenuTarget.directory(
+            target: controller.targetedURL(),
+            selected: controller.selectedItemURLs() ?? []
+        ) else {
+            menuTargetDirectory = nil
+            log.info("items menu: no unambiguous folder, no rows")
+            return nil
+        }
+        let menu = buildContextMenu()
+        menuTargetDirectory = directory
+        return menu
     }
 
     private func buildToolbarMenu() -> NSMenu {
         let menu = NSMenu(title: "")
         menuEntrySnapshot = []
+        menuTargetDirectory = nil
         let entries = settings?.enabledTypes ?? []
         if entries.isEmpty {
             appendEmptyRow(to: menu)
@@ -59,6 +83,7 @@ final class FinderSync: FIFinderSync {
     private func buildContextMenu() -> NSMenu {
         let menu = NSMenu(title: "")
         menuEntrySnapshot = []
+        menuTargetDirectory = nil
         let entries = settings?.enabledTypes ?? []
         if entries.isEmpty {
             appendEmptyRow(to: menu)
@@ -169,11 +194,16 @@ final class FinderSync: FIFinderSync {
     private func performCreate(entry: FileTypeEntry) {
         log.info("create entry=\(entry.menuTitle, privacy: .public) ext=\(entry.ext, privacy: .public)")
 
-        let controller = FIFinderSyncController.default()
-        let target = controller.targetedURL()
-        let selected = controller.selectedItemURLs()
+        let directory: URL?
+        if let fixed = menuTargetDirectory {
+            directory = fixed
+        } else {
+            let controller = FIFinderSyncController.default()
+            directory = directoryForCreation(target: controller.targetedURL(),
+                                             selected: controller.selectedItemURLs())
+        }
 
-        guard let directory = directoryForCreation(target: target, selected: selected) else {
+        guard let directory else {
             log.error("No target directory available")
             NSSound.beep()
             return

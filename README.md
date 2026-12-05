@@ -56,7 +56,7 @@ In any Finder window: **View → Customize Toolbar…** → drag the NewFile ico
 ## Use it
 
 - **Toolbar button**: click → menu pops with "New Text File" → click → file created and selected.
-- **Right-click**: anywhere in a Finder window background → "New Text File".
+- **Right-click**: anywhere in a Finder window background → "New Text File". Right-clicking a file or folder offers the same items when Finder reports the folder the window shows; the new file lands there, beside what you clicked (never inside a clicked folder). Where it doesn't (for example results drawn from several folders, as in Search or Recents, and possibly older macOS versions), use the background or the toolbar button.
 
 The created file is named `New Text File.txt`. If that name exists, it becomes `New Text File 2.txt`, then `New Text File 3.txt`, and so on.
 
