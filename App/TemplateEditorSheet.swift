@@ -6,6 +6,7 @@ struct TemplateEditorSheet: View {
 
     @State private var buffer: String
     private let hadTemplate: Bool
+    @StateObject private var editor = PlainTextEditorController()
     @Environment(\.dismiss) private var dismiss
 
     init(extLabel: String, template: Binding<String>) {
@@ -47,11 +48,24 @@ struct TemplateEditorSheet: View {
             : "The contents of every new .\(extLabel) file created with this type."
     }
 
+    private var cancelButton: some View {
+        Button("Cancel", role: .cancel) { dismiss() }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            TextEditor(text: $buffer)
-                .font(.system(size: 12, weight: .regular, design: .monospaced))
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.headline)
+                Spacer()
+                // Secondary: opens the native find bar, which has Replace.
+                Button("Find…") { editor.showFind() }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .controlSize(.small)
+                    .help("Find and replace in this template")
+            }
+            PlainTextEditor(text: $buffer, controller: editor,
+                            accessibilityLabel: title,
+                            onCancel: { dismiss() })
                 .frame(minHeight: 220)
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
@@ -71,8 +85,12 @@ struct TemplateEditorSheet: View {
                     .help("The type keeps working; new files start empty")
                 }
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                    .keyboardShortcut(.cancelAction)
+                // While the find bar is open, Escape closes the bar instead.
+                if editor.isFindBarVisible {
+                    cancelButton
+                } else {
+                    cancelButton.keyboardShortcut(.cancelAction)
+                }
                 Button("Save Template") {
                     // Saving empty content removes the template — an empty
                     // template is indistinguishable from none.

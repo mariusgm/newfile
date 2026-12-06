@@ -89,6 +89,7 @@ targets:
     sources:
       - path: Tests
       - path: Shared
+      - path: App/PlainTextEditor.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.newfile.NewFile.NewFileTests

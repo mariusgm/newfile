@@ -1,7 +1,7 @@
 # Template editor basics — next release after 0.2.5
 
 Date: 2026-11-16
-Status: scoped for the next release by operator request; implementation and device validation pending.
+Status: implemented on `feat/0.2.6` 2026-12-05 (§ Implementation); running-app validation pending.
 Release: next version after released 0.2.5 (8), named 0.2.6 by the operator on 2026-11-21; no version bump or release date in this change.
 
 ## Decision and user task
@@ -89,6 +89,17 @@ Record the baseline first, then test the changed sheet on a local candidate. Add
 - Verify keyboard navigation and accessibility labels, light/dark mode, deployment-target compatibility, and the supported current macOS version. State any older-OS runtime check not performed.
 
 Done means the feature passes these interaction checks and the repository's applicable build/tests. Signing, update delivery and release publication use the existing release runbook separately. This spec does not authorize a release or alter the installed 0.2.5 app.
+
+## Implementation (2026-12-05)
+
+`App/PlainTextEditor.swift` replaces the `TextEditor` with an `NSViewRepresentable` around a plain `NSTextView` in an `NSScrollView`; the sheet, its buffer and Save/Cancel/Remove are unchanged.
+- **Literal input:** on this view only, quote, dash, text-replacement, spelling-correction, completion, link and data-detection substitutions and smart insert/delete are off, plus inline prediction on macOS 14+ (Tab accepts a prediction there). Not rich text, no graphics. A unit test types `"hello"`, `it's`, `--` and `...` through `insertText` and gets them back unchanged; its control, the same view with quote and dash substitution on, changes the same input.
+- **Double-space period is not covered by a per-view switch.** AppKit exposes it only as a read-only system setting (`NSSpellChecker.isAutomaticPeriodSubstitutionEnabled`), and it didn't occur in-process even with every substitution on, so neither the fix nor the defect could be reproduced there. Check it on the candidate.
+- **Find/Replace:** `usesFindBar`; the small **Find…** button and ⌘F (a key equivalent on the sheet's own button, not app-wide) open it. Replace is the bar's own checkbox.
+- **Undo/redo:** `allowsUndo`, with an `UndoManager` per editing session (delegate `undoManager(for:)`), so undo can't reach another type or the Settings fields. The buffer follows the text storage, not `textDidChange`: a unit test found that undo through the responder chain changed the text view but not the buffer, which Save would then have stored.
+- **Escape:** the Cancel button keeps its Escape shortcut only while the find bar is closed. With the bar open, Escape from the editor or the bar's field closes the bar; the next Escape cancels.
+- **Focus:** the caret goes to the end with nothing selected when the sheet opens.
+- Tests: `Tests/PlainTextEditorTests.swift` (7), with the file added to the test target. Rendered light and dark, with the find bar open, in a scratch harness. Not yet exercised: real keyboard input, IME, VoiceOver, macOS 13–15.
 
 ## Cut from this release scope
 
