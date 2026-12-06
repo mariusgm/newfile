@@ -20,6 +20,38 @@ Inspected `App/TemplateEditorSheet.swift` at `bf62ce2`, after the 0.2.5 release:
 
 These are source observations. The absence of explicit configuration does not prove that build 8 corrupts quotes, lacks undo, or cannot expose native editing commands. Before implementation, walk the installed editor and record what already works. Preserve native behavior already present; do not claim a reproduced defect without that check.
 
+### Baseline walkthrough: installed 0.2.5 (8), 2026-12-05
+
+The release build (Developer ID, notarized) on macOS 27.2.1, run by hand in Settings → a type's template **Add…**
+sheet, then cancelled. These are observations on one Mac with its system-wide text settings, not a claim about
+every setup.
+
+**Typed input** (typed by hand, copied with ⌘A ⌘C; characters read from the clipboard):
+
+| Typed | Stored | Changed |
+|---|---|---|
+| `"hello"` | `“hello”` (U+201C, U+201D) | **yes**: smart quotes |
+| `it's` | `it’s` (U+2019) | **yes**: smart apostrophe |
+| `--` | `- -` (two U+002D with a space between) | no dash substitution seen; the space isn't in the typed text and its cause wasn't established |
+| `...` | `…` (U+2026) | **yes** |
+| `(c)` | `(c)` | no |
+| `teh` | `teh` | no autocorrection |
+| `x␣␣y` (two spaces) | `x. y` | **yes**: double-space → period |
+| `next` after that period | `next` | no automatic capital |
+
+**Commands and settings**
+- ⌘Z undoes the typing step by step: **yes**. ⇧⌘Z redo: **not established** (the tester was unsure).
+- ⌘F: **no find bar** in the sheet. Edit → Find submenu with an enabled Find…: **no** (as answered).
+- Right-click → Substitutions, ticked: **Smart Copy/Paste, Smart Quotes, Smart Dashes, Text Replacement**; not ticked:
+  Smart Links, Data Detectors. The menu also offers Writing Tools (Show Writing Tools, Proofread, Rewrite).
+  Spelling and Grammar → Correct Spelling Automatically: not checked.
+- Cancel: the row still says **Add…** (nothing saved).
+
+**Reading for the scope above.** Literal plain-text input is a reproduced defect on 0.2.5. Smart quotes, the ellipsis and
+double-space period changed the typed characters, so a JSON or `.env` template typed by hand is saved with characters
+it didn't contain. Find/Replace is missing. Undo works and must keep working. Redo is unconfirmed, so check it on the
+candidate rather than calling it a defect.
+
 ## User-visible scope
 
 1. **Find and replace within the current template.** A small secondary `Find…` button near the editor title opens the native find bar. Command-F does the same when the sheet is active. The native bar exposes Replace; next/previous match use native commands. Search and replacement never reach other file types. No custom toolbar or search engine.
