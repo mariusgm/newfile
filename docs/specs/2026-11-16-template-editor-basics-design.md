@@ -1,7 +1,7 @@
 # Template editor basics — next release after 0.2.5
 
 Date: 2026-11-16
-Status: implemented on `feat/0.2.6` 2026-12-05 (§ Implementation); running-app validation pending.
+Status: implemented on `feat/0.2.6` 2026-12-05 (§ Implementation); checked in the running app by the operator 2026-12-09 (§ Candidate walkthrough).
 Release: next version after released 0.2.5 (8), named 0.2.6 by the operator on 2026-11-21; no version bump or release date in this change.
 
 ## Decision and user task
@@ -100,6 +100,18 @@ Done means the feature passes these interaction checks and the repository's appl
 - **Escape:** the Cancel button keeps its Escape shortcut only while the find bar is closed. With the bar open, Escape from the editor or the bar's field closes the bar; the next Escape cancels.
 - **Focus:** the caret goes to the end with nothing selected when the sheet opens.
 - Tests: `Tests/PlainTextEditorTests.swift` (7), with the file added to the test target. Rendered light and dark, with the find bar open, in a scratch harness. Not yet exercised: real keyboard input, IME, VoiceOver, macOS 13–15.
+
+## Candidate walkthrough (2026-12-09)
+
+A Developer ID-signed, unnotarized build of the editor commit (0.2.6, build 8.1), installed in `/Applications` on one Mac, macOS 27.2.1. The operator passed all seven steps:
+- Settings opens with no field selected. A saved custom type and its template survive a cleared extension. The filename preview is right for `.R`, `.env` and a blank name.
+- Template editor: `"hi" a--b ...` and a double space stay as typed, with no added period. This settles the open double-space question above for this Mac; why it no longer happens wasn't investigated.
+- Replace All works from the find bar and ⌘Z reverses it. A saved template matches the file Finder creates.
+- Right-click on a file, a folder and both together shows the items and the file lands beside them. Toolbar and sidebar menus are unchanged.
+
+In a scratch app around the real sheet, in-process key events also passed: ⌘F, Escape closing the bar and then cancelling without saving, ⌘S, undo and redo, formatted paste arriving plain, a fresh undo history on reopen, and accent composition.
+
+Found during the walkthrough and fixed after that build: the setup window's toolbar step didn't say it happens in Finder. Not covered: the held-extension caption (not asked for separately), VoiceOver, IMEs beyond accent composition, macOS 13–15.
 
 ## Cut from this release scope
 
