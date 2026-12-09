@@ -43,6 +43,11 @@ struct TemplateEditorSheet: View {
 
     private var helperText: String {
         if let warning { return warning }
+        if extLabel == "sh" {
+            // macOS quarantines every file a sandboxed extension creates, and a
+            // quarantined script can't be executed directly (README § Shell scripts).
+            return "macOS blocks ./script.sh for files made by NewFile. Run it with sh script.sh instead, or see the README."
+        }
         return extLabel.isEmpty
             ? "The contents of every new file created with this type."
             : "The contents of every new .\(extLabel) file created with this type."

@@ -64,6 +64,15 @@ The created file is named `New Text File.txt`. If that name exists, it becomes `
 
 On recent macOS versions, Finder doesn't show right-click items from third-party Finder extensions inside **iCloud Drive** folders — including Desktop and Documents when they sync to iCloud. Finder Sync extensions were designed around a folder each extension owns, and iCloud Drive manages these folders itself ([Apple Developer Forums](https://developer.apple.com/forums/thread/737283)). Other Finder Sync apps report the same behavior. We haven't identified a supported Finder Sync workaround that restores the right-click menu there. **The toolbar button works in iCloud Drive** — add it once (above) and use it there.
 
+### Shell scripts: macOS blocks `./script.sh`
+
+macOS puts a quarantine flag on every file a sandboxed app or extension creates, and Finder extensions are sandboxed. A flagged script doesn't run directly: `./script.sh` fails with "operation not permitted", even after `chmod +x`. Either run it through its shell (`sh script.sh`), or clear the flag once:
+
+```sh
+xattr -d com.apple.quarantine script.sh
+chmod +x script.sh
+```
+
 ## Customize
 
 Open **NewFile.app → ⌘,** (or click the toolbar dropdown → **Customize…**) to manage file types, templates, menu order, and submenu mode. Each type has an editable **menu label** (what Finder shows) and a **default filename**; leave the filename empty for dotfile-style names (`.env`, `.gitignore`). A **Rich Text (.rtf)** type ships with a minimal RTF header so the file opens in TextEdit; an empty `.rtf` isn't a valid RTF document. The **Add…/Edit…** button per row manages that type's starter template.

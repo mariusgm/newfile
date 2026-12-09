@@ -78,7 +78,8 @@ struct FileTypeRow: View {
             dragHandle
                 .frame(width: Self.handleColumnWidth)
 
-            Toggle("", isOn: $entry.enabled)
+            // Hidden visually; VoiceOver reads it.
+            Toggle("Show \(entry.menuTitle) in the Finder menu", isOn: $entry.enabled)
                 .labelsHidden()
                 .frame(width: Self.toggleColumnWidth)
                 .disabled(!extIsValid)
