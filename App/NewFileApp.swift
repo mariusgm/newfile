@@ -21,6 +21,9 @@ struct NewFileApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .commands {
+            // No File → New NewFile Window: it opened a second setup window and
+            // read like "create a new file". The Dock icon reopens the window.
+            CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") {
                     updaterController.checkForUpdates(nil)
@@ -48,6 +51,12 @@ struct NewFileApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Removes Show Tab Bar / Show All Tabs from the View menu: the setup
+        // and Settings windows have nothing to tab.
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         DistributedNotificationCenter.default().addObserver(
             forName: NewFileNotification.openPreferences,

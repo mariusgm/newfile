@@ -104,4 +104,103 @@ final class FilenameGeneratorTests: XCTestCase {
             fileExists: { _ in false })
         XCTAssertEqual(url.lastPathComponent, "analysis.R")
     }
+
+    // MARK: - Settings preview (0.2.6): must match what Finder creates
+
+    /// The preview and file creation share one naming rule: for any field
+    /// values, the preview equals the first file uniqueFileURL returns.
+    func testPreview_matchesFirstCreatedFile() {
+        let dir = URL(fileURLWithPath: "/tmp")
+        let cases: [(String, String)] = [
+            ("Untitled", "txt"), ("", "env"), ("Untitled", "R"),
+            ("data.json", "json"), ("data.JSON", "json"), (".env", "env"),
+            ("notes.md", "txt"), (" ", "txt"), ("Rproj", "Rproj"),
+            ("Untitled ", "md"), ("a/b", "txt"), ("../up", "txt"),
+        ]
+        for (base, ext) in cases {
+            let created = FilenameGenerator.uniqueFileURL(
+                in: dir, baseName: base, ext: ext, fileExists: { _ in false }
+            ).lastPathComponent
+            XCTAssertEqual(FilenameGenerator.preview(baseName: base, ext: ext)?.filename,
+                           created, "base=\(base) ext=\(ext)")
+        }
+    }
+
+    func testPreview_ordinaryName() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "Untitled", ext: "txt"),
+                       .init(filename: "Untitled.txt", isHidden: false))
+    }
+
+    func testPreview_blankBaseName_isHiddenDotfile() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "", ext: "env"),
+                       .init(filename: ".env", isHidden: true))
+    }
+
+    func testPreview_uppercaseExtension_keepsCase() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "Untitled", ext: "R")?.filename,
+                       "Untitled.R")
+    }
+
+    func testPreview_baseNameAlreadyHasExtension_notDoubled() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "data.json", ext: "json")?.filename,
+                       "data.json")
+        XCTAssertEqual(FilenameGenerator.preview(baseName: ".env", ext: "env"),
+                       .init(filename: ".env", isHidden: true))
+    }
+
+    func testPreview_dotLeadingBaseName_isHidden() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: ".gitignore", ext: "txt"),
+                       .init(filename: ".gitignore.txt", isHidden: true))
+    }
+
+    func testPreview_invalidExtension_makesNoClaim() {
+        XCTAssertNil(FilenameGenerator.preview(baseName: "Untitled", ext: ""))
+        XCTAssertNil(FilenameGenerator.preview(baseName: "Untitled", ext: "a b"))
+        XCTAssertNil(FilenameGenerator.preview(baseName: "Untitled", ext: String(repeating: "x", count: 17)))
+    }
+
+    // MARK: - Default filenames that aren't usable as typed (0.2.6)
+
+    func testTrailingSpaces_dropped_leadingKept() {
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "Untitled ", ext: "md"), "Untitled.md")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "Untitled ", ext: "md", index: 2), "Untitled 2.md")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "data.json ", ext: "json"), "data.json")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "data .json", ext: "json"), "data.json")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: " notes", ext: "txt"), " notes.txt")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "my notes", ext: "txt"), "my notes.txt")
+    }
+
+    func testOnlySpaces_isBlank() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "  ", ext: "env"),
+                       .init(filename: ".env", isHidden: true))
+    }
+
+    func testPathSeparator_becomesDash_inPreviewToo() {
+        XCTAssertEqual(FilenameGenerator.preview(baseName: "2026/12", ext: "txt")?.filename, "2026-12.txt")
+    }
+
+    /// The real create path: a saved name with "/" still makes a file, in the
+    /// target folder itself, whether or not a matching subfolder exists.
+    func testPathSeparator_fileLandsInTheTargetFolder() throws {
+        let fm = FileManager.default
+        let parent = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let dir = parent.appendingPathComponent("target")
+        try fm.createDirectory(at: dir.appendingPathComponent("a"), withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: parent) }
+        for base in ["a/b", "missing/b", "../up", "/abs"] {
+            let url = FilenameGenerator.uniqueFileURL(in: dir, baseName: base, ext: "txt")
+            try Data().write(to: url, options: [.withoutOverwriting])
+            XCTAssertEqual(url.standardizedFileURL.deletingLastPathComponent().path,
+                           dir.standardizedFileURL.path, base)
+        }
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: dir.path).sorted(),
+                       ["-abs.txt", "..-up.txt", "a", "a-b.txt", "missing-b.txt"])
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: dir.appendingPathComponent("a").path), [])
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: parent.path), ["target"])
+    }
+
+    func testFilename_numberedCandidates_unchanged() {
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "x", ext: "txt", index: 2), "x 2.txt")
+        XCTAssertEqual(FilenameGenerator.filename(baseName: "", ext: "env", index: 3), ".env 3")
+    }
 }

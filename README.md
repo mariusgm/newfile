@@ -6,7 +6,7 @@ By [mariusgm](https://github.com/mariusgm) · [newfile.dev](https://newfile.dev)
 
 - **Any file type** — `.txt` enabled by default, plus 8 built-in presets (`.md`, `.json`, `.sh`, `.env`, `.yml`, `.gitignore`, `.html`, `.rtf`). Add your own (`.tsx`, `.toml`, whatever you need).
 - **Starter templates** — pre-fill new files with frontmatter, shebang lines, a JSON skeleton, or any boilerplate you reuse.
-- **Drag-to-reorder** — set the menu order in Settings; the first enabled type is the toolbar's one-click action.
+- **Drag-to-reorder** — set the menu order in Settings; the right-click and toolbar menus both follow it.
 - **Submenu mode** — optionally collapse all types under a single "New File ▸" right-click entry.
 - **Auto-incrementing names** — `New Text File.txt`, then `New Text File 2.txt`, and so on. Reveals and selects the new file.
 - **Auto-updates** via Sparkle — no need to re-download.
@@ -56,13 +56,22 @@ In any Finder window: **View → Customize Toolbar…** → drag the NewFile ico
 ## Use it
 
 - **Toolbar button**: click → menu pops with "New Text File" → click → file created and selected.
-- **Right-click**: anywhere in a Finder window background → "New Text File".
+- **Right-click**: anywhere in a Finder window background → "New Text File". Right-clicking a file or folder offers the same items when Finder reports the folder the window shows; the new file lands there, beside what you clicked (never inside a clicked folder). Where it doesn't (for example items inside an expanded folder in list view, results drawn from several folders, as in Search or Recents, and possibly older macOS versions), use the background or the toolbar button.
 
 The created file is named `New Text File.txt`. If that name exists, it becomes `New Text File 2.txt`, then `New Text File 3.txt`, and so on.
 
 ### iCloud Drive: use the toolbar button
 
 On recent macOS versions, Finder doesn't show right-click items from third-party Finder extensions inside **iCloud Drive** folders — including Desktop and Documents when they sync to iCloud. Finder Sync extensions were designed around a folder each extension owns, and iCloud Drive manages these folders itself ([Apple Developer Forums](https://developer.apple.com/forums/thread/737283)). Other Finder Sync apps report the same behavior. We haven't identified a supported Finder Sync workaround that restores the right-click menu there. **The toolbar button works in iCloud Drive** — add it once (above) and use it there.
+
+### Shell scripts: macOS blocks `./script.sh`
+
+macOS puts a quarantine flag on every file a sandboxed app or extension creates, and Finder extensions are sandboxed. A flagged script doesn't run directly: `./script.sh` fails with "operation not permitted", even after `chmod +x`. Either run it through its shell (`sh script.sh`), or clear the flag once:
+
+```sh
+xattr -d com.apple.quarantine script.sh
+chmod +x script.sh
+```
 
 ## Customize
 
@@ -114,8 +123,8 @@ NewFile is implemented as a [Finder Sync Extension](https://developer.apple.com/
 When you click the toolbar button or context menu item:
 1. The extension reads the targeted folder via `FIFinderSyncController.targetedURL()`.
 2. It picks a unique filename (`New Text File.txt`, then `New Text File 2.txt`, etc.).
-3. It creates an empty file with `FileManager.createFile`.
-4. It calls `NSWorkspace.activateFileViewerSelecting` to reveal and select the file.
+3. It writes the new file with that type's template, or leaves it empty if there is none.
+4. It calls `NSWorkspace.selectFile` to reveal and select the file.
 
 ## License
 

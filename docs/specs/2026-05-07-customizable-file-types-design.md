@@ -159,6 +159,7 @@ The extension's `menu(for:)` returns one NSMenu, but the kind passed in (`FIMenu
 - If `useRightClickSubmenu == true`: one parent item **"New File ▸"** whose submenu lists every enabled type, in configured order. Still **no "Customize…" row** — toolbar remains the settings entry point.
 
 **Right-click on a selected file** (`.contextualMenuForItems`): no NewFile rows. Matches current behavior.
+*Revised for 0.2.6 (issue #31, 2026-12-05):* the same rows as the background right-click, creating beside the clicked items in the folder the window shows (never inside a clicked folder); rows only when Finder's `targetedURL` equals the items' common parent, otherwise none. Rule and cases: `Shared/ItemMenuTarget.swift`.
 
 **Empty enabled list** (user disabled every type): both surfaces show a single row "**Enable a file type in NewFile…**" that opens Preferences. Defends against silent-no-op.
 
