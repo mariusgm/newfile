@@ -205,7 +205,30 @@ final class FinderSync: FIFinderSync {
         defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
         let data = entry.template.data(using: .utf8) ?? Data()
         try data.write(to: url, options: [.withoutOverwriting])
+        stripQuarantine(at: url)
         return url
+    }
+
+    /// macOS stamps files created by a sandboxed Finder Sync extension with a
+    /// *hard* `com.apple.quarantine` attribute (flags 0x86, agent = the
+    /// extension process name). Gatekeeper then refuses to open such a file
+    /// ("已损坏，无法打开") and, because of the hard flag, the user's own
+    /// "Open" click cannot clear it — only deleting the attribute helps.
+    ///
+    /// The file was created locally by the user's right-click, so there is no
+    /// download to quarantine: drop the attribute right after writing.
+    private func stripQuarantine(at url: URL) {
+        let name = "com.apple.quarantine"
+        url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return }
+            if removexattr(path, name, 0) != 0 {
+                let err = errno
+                // ENOATTR: nothing to strip (already clean). ENOENT: gone.
+                if err != ENOATTR && err != ENOENT {
+                    log.error("stripQuarantine failed errno=\(err, privacy: .public)")
+                }
+            }
+        }
     }
 
     private func directoryForCreation(target: URL?, selected: [URL]?) -> URL? {
