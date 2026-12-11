@@ -11,7 +11,6 @@ struct FileTypeRow: View {
     var heldSavedExt: String? = nil
 
     @State private var showTemplateEditor = false
-    @State private var extError: String? = nil
     @FocusState private var extFocused: Bool
     @FocusState private var baseNameFocused: Bool
 
@@ -23,8 +22,8 @@ struct FileTypeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             fieldsRow
-            if let heldSavedExt {
-                heldNotice(heldSavedExt)
+            if let extError {
+                extErrorNotice(extError)
             } else if extFocused || baseNameFocused,
                       let preview = FilenameGenerator.preview(baseName: entry.baseName, ext: entry.ext) {
                 filenamePreview(preview)
@@ -44,15 +43,30 @@ struct FileTypeRow: View {
         }
     }
 
-    /// Secondary line aligned with the extension field. Only shown while an
-    /// edit is invalid, so the user knows nothing was lost.
-    private func heldNotice(_ savedExt: String) -> some View {
-        (Text("Finder keeps using ")
-         + Text(".\(savedExt)").font(.system(.caption, design: .monospaced))
-         + Text(" until this extension is valid."))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+    /// Shown for as long as the extension is invalid, whichever field has
+    /// focus: what to fix, and what happens to the type until then. A red border
+    /// on the field did this before, but the focus ring covered it, so the field
+    /// turned red only after a click elsewhere.
+    private func extErrorNotice(_ error: FileTypeEntry.ValidationError) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            // A row just added and still blank is unfinished, not wrong.
+            if heldSavedExt != nil || !entry.ext.isEmpty {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .foregroundStyle(.red)
+                    .accessibilityHidden(true)
+            }
+            (Text(errorMessage(error) + " ") + consequence)
+                .foregroundStyle(.secondary)
+        }
+        .font(.caption)
+        .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+    }
+
+    private var consequence: Text {
+        guard let heldSavedExt else { return Text("Until then, this type isn't saved.") }
+        return Text("Until then, Finder keeps using ")
+            + Text(".\(heldSavedExt)").font(.system(.caption, design: .monospaced))
+            + Text(".")
     }
 
     /// Secondary line, shown while the extension or filename field is being
@@ -128,8 +142,16 @@ struct FileTypeRow: View {
         }
     }
 
-    private var extIsValid: Bool {
-        entry.isBuiltIn || (try? FileTypeEntry.validateExtension(entry.ext)) != nil
+    private var extIsValid: Bool { extError == nil }
+
+    private var extError: FileTypeEntry.ValidationError? {
+        guard !entry.isBuiltIn else { return nil }
+        do {
+            _ = try FileTypeEntry.validateExtension(entry.ext)
+            return nil
+        } catch {
+            return error as? FileTypeEntry.ValidationError ?? .badCharacters
+        }
     }
 
     private var templateButton: some View {
@@ -176,36 +198,25 @@ struct FileTypeRow: View {
                     .font(.system(.body, design: .monospaced))
                     .focused($extFocused)
                     .onChange(of: entry.ext) { newValue in
-                        validateAndNormalize(newValue)
+                        normalize(newValue)
                     }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(extError == nil ? .clear : .red, lineWidth: 1)
-                    )
-                    .help(extError ?? "File extension (letters, 0-9, . _ -)")
+                    .help("File extension (letters, 0-9, . _ -)")
             }
         }
     }
 
-    private func validateAndNormalize(_ value: String) {
-        do {
-            let normalized = try FileTypeEntry.validateExtension(value)
-            if normalized != entry.ext {
-                entry.ext = normalized
-            }
-            extError = nil
-        } catch let err as FileTypeEntry.ValidationError {
-            extError = errorMessage(err)
-        } catch {
-            extError = "Invalid extension"
+    /// Drops a typed leading dot or spaces once the extension is valid.
+    private func normalize(_ value: String) {
+        if let normalized = try? FileTypeEntry.validateExtension(value), normalized != entry.ext {
+            entry.ext = normalized
         }
     }
 
-    private func errorMessage(_ err: FileTypeEntry.ValidationError) -> String {
-        switch err {
-        case .empty: return "Extension cannot be empty"
-        case .tooLong: return "Extension too long (max 16 chars)"
-        case .badCharacters: return "Allowed: letters, 0-9, . _ -"
+    private func errorMessage(_ error: FileTypeEntry.ValidationError) -> String {
+        switch error {
+        case .empty: return "Enter an extension."
+        case .tooLong: return "Use at most 16 characters."
+        case .badCharacters: return "Use only A–Z, 0–9, dots, dashes and underscores."
         }
     }
 }
