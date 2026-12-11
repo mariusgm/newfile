@@ -211,7 +211,7 @@ final class FinderSync: FIFinderSync {
 
         do {
             let url = try createFile(for: entry, in: directory)
-            log.info("created file=\(url.path, privacy: .public)")
+            log.info("created file=\(url.path, privacy: .private)")
             // Posted only after a successful write: the setup window's step 2
             // checkmark reads this as "NewFile has created a file".
             DistributedNotificationCenter.default().postNotificationName(
@@ -220,7 +220,9 @@ final class FinderSync: FIFinderSync {
             )
             revealFile(at: url)
         } catch {
-            log.error("create failed: \(error.localizedDescription, privacy: .public)")
+            // The description can name the file and its folder, so only the error code is public.
+            let nsError = error as NSError
+            log.error("create failed: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) \(nsError.localizedDescription, privacy: .private)")
             NSSound.beep()
         }
     }
