@@ -54,9 +54,9 @@ Primary: GitHub DMG + Homebrew tap `mariusgm/newfile` (free, open source).
 
 ### Next release after 0.2.5 — template editor and Settings improvements (operator, 2026-11-16)
 
-**Scheduled scope, not implemented:** native Find/Replace in the existing template sheet, literal plain-text input (no automatic quote/dash substitutions or autocorrection), and reliable native undo/redo. Small secondary Find affordance + Command-F; retain Save/Cancel/Remove and the existing template data format. First verify build 8's native behavior so existing capabilities are not reported as missing. Prefer platform controls with no editor dependency.
+**Implemented on `feat/0.2.6` (2026-12-05), passed the candidate walkthrough 2026-12-09:** native Find/Replace in the existing template sheet, literal plain-text input (no automatic quote/dash substitutions or autocorrection), and reliable native undo/redo. Small secondary Find affordance + Command-F; retain Save/Cancel/Remove and the existing template data format. First verify build 8's native behavior so existing capabilities are not reported as missing. Prefer platform controls with no editor dependency.
 
-Spec and acceptance checks: [Template editor basics](docs/specs/2026-11-16-template-editor-basics-design.md). Target is the next release after 0.2.5 (8), released 2026-11-16. The operator named it **0.2.6** on 2026-11-21: #27 together with this editor work, and #27 does not ship alone. No release date is assigned here. Syntax highlighting, line numbers, formatting toolbar and template variables remain deferred. No code or release change is included in this roadmap entry.
+Spec and acceptance checks: [Template editor basics](docs/specs/2026-11-16-template-editor-basics-design.md). Target is the next release after 0.2.5 (8), released 2026-11-16. The operator named it **0.2.6** on 2026-11-21: #27 together with this editor work, and #27 does not ship alone. No release date is assigned here. Syntax highlighting, line numbers, formatting toolbar and template variables remain deferred.
 
 **Additional next-release scope (operator, 2026-11-16), in priority order:**
 

@@ -6,7 +6,7 @@ By [mariusgm](https://github.com/mariusgm) · [newfile.dev](https://newfile.dev)
 
 - **Any file type** — `.txt` enabled by default, plus 8 built-in presets (`.md`, `.json`, `.sh`, `.env`, `.yml`, `.gitignore`, `.html`, `.rtf`). Add your own (`.tsx`, `.toml`, whatever you need).
 - **Starter templates** — pre-fill new files with frontmatter, shebang lines, a JSON skeleton, or any boilerplate you reuse.
-- **Drag-to-reorder** — set the menu order in Settings; the first enabled type is the toolbar's one-click action.
+- **Drag-to-reorder** — set the menu order in Settings; the right-click and toolbar menus both follow it.
 - **Submenu mode** — optionally collapse all types under a single "New File ▸" right-click entry.
 - **Auto-incrementing names** — `New Text File.txt`, then `New Text File 2.txt`, and so on. Reveals and selects the new file.
 - **Auto-updates** via Sparkle — no need to re-download.
@@ -123,8 +123,8 @@ NewFile is implemented as a [Finder Sync Extension](https://developer.apple.com/
 When you click the toolbar button or context menu item:
 1. The extension reads the targeted folder via `FIFinderSyncController.targetedURL()`.
 2. It picks a unique filename (`New Text File.txt`, then `New Text File 2.txt`, etc.).
-3. It creates an empty file with `FileManager.createFile`.
-4. It calls `NSWorkspace.activateFileViewerSelecting` to reveal and select the file.
+3. It writes the new file with that type's template, or leaves it empty if there is none.
+4. It calls `NSWorkspace.selectFile` to reveal and select the file.
 
 ## License
 
