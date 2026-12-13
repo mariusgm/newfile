@@ -94,7 +94,7 @@ struct ContentView: View {
                     title: "Add a toolbar button",
                     titlePrefix: "OPTIONAL",
                     description: .pathWithNote(
-                        path: "View → Customize Toolbar… → drag the NewFile icon into the toolbar.",
+                        path: "Open a Finder window → View → Customize Toolbar… → drag the NewFile icon into the toolbar.",
                         note: "Use the toolbar button in iCloud Drive folders — macOS hides right-click items from other apps there."
                     ),
                     primaryButton: nil

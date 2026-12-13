@@ -6,10 +6,13 @@ struct FileTypeRow: View {
     /// Supplied by the container; attaches drag-reorder to the handle only,
     /// so drags inside text fields never start a row move.
     let onReorderDrag: (() -> NSItemProvider)?
+    /// Set while this row's extension field is invalid and Finder keeps using
+    /// the last saved version; names that saved extension.
+    var heldSavedExt: String? = nil
 
     @State private var showTemplateEditor = false
-    @State private var extError: String? = nil
     @FocusState private var extFocused: Bool
+    @FocusState private var baseNameFocused: Bool
 
     static let handleColumnWidth: CGFloat = 20
     static let toggleColumnWidth: CGFloat = 20
@@ -17,11 +20,80 @@ struct FileTypeRow: View {
     static let deleteColumnWidth: CGFloat = 24
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            fieldsRow
+            if let extError {
+                extErrorNotice(extError)
+            } else if extFocused || baseNameFocused,
+                      let preview = FilenameGenerator.preview(baseName: entry.baseName, ext: entry.ext) {
+                filenamePreview(preview)
+            }
+        }
+        .padding(.vertical, 4)
+        .sheet(isPresented: $showTemplateEditor) {
+            TemplateEditorSheet(extLabel: entry.ext, template: $entry.template)
+        }
+        .onAppear {
+            // A just-added custom row (no extension yet) is ready to type into.
+            // Set on the next run-loop turn: set during onAppear, the request
+            // was dropped and focus fell to the window's first text field.
+            if !entry.isBuiltIn && entry.ext.isEmpty {
+                DispatchQueue.main.async { extFocused = true }
+            }
+        }
+    }
+
+    /// Shown for as long as the extension is invalid, whichever field has
+    /// focus: what to fix, and what happens to the type until then. A red border
+    /// on the field did this before, but the focus ring covered it, so the field
+    /// turned red only after a click elsewhere.
+    private func extErrorNotice(_ error: FileTypeEntry.ValidationError) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            // A row just added and still blank is unfinished, not wrong.
+            if heldSavedExt != nil || !entry.ext.isEmpty {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .foregroundStyle(.red)
+                    .accessibilityHidden(true)
+            }
+            (Text(errorMessage(error) + " ") + consequence)
+                .foregroundStyle(.secondary)
+        }
+        .font(.caption)
+        .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+    }
+
+    private var consequence: Text {
+        guard let heldSavedExt else { return Text("Until then, this type isn't saved.") }
+        return Text("Until then, Finder keeps using ")
+            + Text(".\(heldSavedExt)").font(.system(.caption, design: .monospaced))
+            + Text(".")
+    }
+
+    /// Secondary line, shown while the extension or filename field is being
+    /// edited: the first file Finder would create from the current values.
+    /// Same naming rule as the extension (FilenameGenerator.filename).
+    private func filenamePreview(_ preview: FilenameGenerator.Preview) -> some View {
+        (Text("Creates: ")
+         + Text(preview.filename).font(.system(.caption, design: .monospaced))
+         + Text(preview.isHidden ? " · hidden file" : ""))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+            .help("If a file with this name already exists, the new file gets a number.")
+            .accessibilityLabel(preview.isHidden
+                ? "Creates \(preview.filename), a hidden file"
+                : "Creates \(preview.filename)")
+    }
+
+    private var fieldsRow: some View {
         HStack(spacing: 8) {
             dragHandle
                 .frame(width: Self.handleColumnWidth)
 
-            Toggle("", isOn: $entry.enabled)
+            // Hidden visually; VoiceOver reads it.
+            Toggle("Show \(entry.menuTitle) in the Finder menu", isOn: $entry.enabled)
                 .labelsHidden()
                 .frame(width: Self.toggleColumnWidth)
                 .disabled(!extIsValid)
@@ -46,6 +118,7 @@ struct FileTypeRow: View {
                 prompt: Text(entry.ext.isEmpty ? "filename" : ".\(entry.ext)")
             )
             .textFieldStyle(.roundedBorder)
+            .focused($baseNameFocused)
             .frame(maxWidth: .infinity)
             .help("Filename for the created file. Blank creates a dotfile.")
 
@@ -54,18 +127,6 @@ struct FileTypeRow: View {
 
             deleteColumn
                 .padding(.leading, 4)
-        }
-        .padding(.vertical, 4)
-        .sheet(isPresented: $showTemplateEditor) {
-            TemplateEditorSheet(extLabel: entry.ext, template: $entry.template)
-        }
-        .onAppear {
-            // A just-added custom row (no extension yet) is ready to type into.
-            // Set on the next run-loop turn: set during onAppear, the request
-            // was dropped and focus fell to the window's first text field.
-            if !entry.isBuiltIn && entry.ext.isEmpty {
-                DispatchQueue.main.async { extFocused = true }
-            }
         }
     }
 
@@ -81,8 +142,16 @@ struct FileTypeRow: View {
         }
     }
 
-    private var extIsValid: Bool {
-        entry.isBuiltIn || (try? FileTypeEntry.validateExtension(entry.ext)) != nil
+    private var extIsValid: Bool { extError == nil }
+
+    private var extError: FileTypeEntry.ValidationError? {
+        guard !entry.isBuiltIn else { return nil }
+        do {
+            _ = try FileTypeEntry.validateExtension(entry.ext)
+            return nil
+        } catch {
+            return error as? FileTypeEntry.ValidationError ?? .badCharacters
+        }
     }
 
     private var templateButton: some View {
@@ -129,36 +198,25 @@ struct FileTypeRow: View {
                     .font(.system(.body, design: .monospaced))
                     .focused($extFocused)
                     .onChange(of: entry.ext) { newValue in
-                        validateAndNormalize(newValue)
+                        normalize(newValue)
                     }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(extError == nil ? .clear : .red, lineWidth: 1)
-                    )
-                    .help(extError ?? "File extension (letters, 0-9, . _ -)")
+                    .help("File extension (letters, 0-9, . _ -)")
             }
         }
     }
 
-    private func validateAndNormalize(_ value: String) {
-        do {
-            let normalized = try FileTypeEntry.validateExtension(value)
-            if normalized != entry.ext {
-                entry.ext = normalized
-            }
-            extError = nil
-        } catch let err as FileTypeEntry.ValidationError {
-            extError = errorMessage(err)
-        } catch {
-            extError = "Invalid extension"
+    /// Drops a typed leading dot or spaces once the extension is valid.
+    private func normalize(_ value: String) {
+        if let normalized = try? FileTypeEntry.validateExtension(value), normalized != entry.ext {
+            entry.ext = normalized
         }
     }
 
-    private func errorMessage(_ err: FileTypeEntry.ValidationError) -> String {
-        switch err {
-        case .empty: return "Extension cannot be empty"
-        case .tooLong: return "Extension too long (max 16 chars)"
-        case .badCharacters: return "Allowed: letters, 0-9, . _ -"
+    private func errorMessage(_ error: FileTypeEntry.ValidationError) -> String {
+        switch error {
+        case .empty: return "Enter an extension."
+        case .tooLong: return "Use at most 16 characters."
+        case .badCharacters: return "Use only A–Z, 0–9, dots, dashes and underscores."
         }
     }
 }
