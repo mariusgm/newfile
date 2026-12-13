@@ -26,7 +26,7 @@ xcodegen generate          # regenerate NewFile.xcodeproj from project.yml
 xcrun xcodebuild -scheme NewFile -configuration Release
 ```
 
-Version lives in `project.yml` (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`), currently 0.2.5 / 8, Swift 5.10. Latest tag is `v0.2.5` (released 2026-11-16). `release/` carries the archive, DMG, `ExportOptions.plist`, `resume-notarization.sh` and a per-version runbook — read the runbook before cutting a release.
+Version lives in `project.yml` (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`), currently 0.2.6 / 9, Swift 5.10. Latest tag is `v0.2.6` (released 2026-12-12). `release/` carries the archive, DMG, `ExportOptions.plist`, `resume-notarization.sh` and a per-version runbook — read the runbook before cutting a release.
 
 ## Release mechanics (verified 2026-09-02, v0.2.2)
 
@@ -52,7 +52,7 @@ Primary: GitHub DMG + Homebrew tap `mariusgm/newfile` (free, open source).
 
 ## Roadmap
 
-### Next release after 0.2.5 — template editor and Settings improvements (operator, 2026-11-16)
+### 0.2.6 — SHIPPED 2026-12-12: template editor and Settings improvements (operator, 2026-11-16)
 
 **Implemented on `feat/0.2.6` (2026-12-05), passed the candidate walkthrough 2026-12-09:** native Find/Replace in the existing template sheet, literal plain-text input (no automatic quote/dash substitutions or autocorrection), and reliable native undo/redo. Small secondary Find affordance + Command-F; retain Save/Cancel/Remove and the existing template data format. First verify build 8's native behavior so existing capabilities are not reported as missing. Prefer platform controls with no editor dependency.
 
