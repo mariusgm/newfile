@@ -52,6 +52,10 @@ Primary: GitHub DMG + Homebrew tap `mariusgm/newfile` (free, open source).
 
 ## Roadmap
 
+### 0.2.7 — planned, not started
+
+- **Make the Settings reorder handle easier to grab (operator, 2026-12-15).** Reordering works; the ☰ handle is easy to miss: in 7–8 tries the pointer missed it a couple of times. An improvement, not a bug, and not from a user report. Today `.onDrag` sits on the bare symbol (`App/FileTypeRow.swift`, `dragHandle`), and the column frame is applied outside it, so the rest of the column probably doesn't start a drag (read from the code, not measured). **Likely fix:** give the symbol the full column width and about the row's control height, with `.contentShape(Rectangle())`, *before* `.onDrag`. Consider a hover cue (open-hand cursor or a darker symbol). Keep the drag on the handle only, so dragging inside a text field still selects text. **Acceptance:** 10 of 10 ordinary grabs start a drag in the installed app, the order persists after reopening Settings, and text selection in the fields is unchanged.
+
 ### 0.2.6 — SHIPPED 2026-12-12: template editor and Settings improvements (operator, 2026-11-16)
 
 **Implemented on `feat/0.2.6` (2026-12-05), passed the candidate walkthrough 2026-12-09:** native Find/Replace in the existing template sheet, literal plain-text input (no automatic quote/dash substitutions or autocorrection), and reliable native undo/redo. Small secondary Find affordance + Command-F; retain Save/Cancel/Remove and the existing template data format. First verify build 8's native behavior so existing capabilities are not reported as missing. Prefer platform controls with no editor dependency.
