@@ -72,6 +72,8 @@ final class FinderSync: FIFinderSync {
         let entries = settings?.enabledTypes ?? []
         if entries.isEmpty {
             appendEmptyRow(to: menu)
+        } else if settings?.useRightClickSubmenu == true {
+            populateCategorizedMenu(menu, entries: entries, categories: settings?.categories ?? [])
         } else {
             for entry in entries { addRow(for: entry, to: menu) }
         }
@@ -93,13 +95,39 @@ final class FinderSync: FIFinderSync {
             let parent = NSMenuItem(title: "New File", action: nil, keyEquivalent: "")
             parent.image = Self.menuIcon()
             let sub = NSMenu(title: "")
-            for entry in entries { addRow(for: entry, to: sub) }
+            populateCategorizedMenu(sub, entries: entries, categories: settings?.categories ?? [])
             parent.submenu = sub
             menu.addItem(parent)
         } else {
             for entry in entries { addRow(for: entry, to: menu) }
         }
         return menu
+    }
+
+    /// Populates a submenu with top-level entries followed by user-defined category
+    /// submenus. Categories with no enabled entries or blank names are skipped.
+    private func populateCategorizedMenu(
+        _ menu: NSMenu,
+        entries: [FileTypeEntry],
+        categories: [FileTypeCategory]
+    ) {
+        let grouping = FileTypeMenuGrouping.build(entries: entries, categories: categories)
+        for entry in grouping.topLevel {
+            addRow(for: entry, to: menu)
+        }
+        if !grouping.topLevel.isEmpty && !grouping.sections.isEmpty {
+            menu.addItem(NSMenuItem.separator())
+        }
+        for section in grouping.sections {
+            let catItem = NSMenuItem(title: section.title, action: nil, keyEquivalent: "")
+            catItem.image = Self.categoryIcon(accessibility: section.title)
+            let catSubmenu = NSMenu(title: section.title)
+            for entry in section.entries {
+                addRow(for: entry, to: catSubmenu)
+            }
+            catItem.submenu = catSubmenu
+            menu.addItem(catItem)
+        }
     }
 
     private func appendCustomizeRow(to menu: NSMenu) {
@@ -173,6 +201,15 @@ final class FinderSync: FIFinderSync {
     private static func menuIcon() -> NSImage {
         guard let base = NSImage(systemSymbolName: "square.and.pencil",
                                  accessibilityDescription: "New File") else {
+            return NSImage()
+        }
+        let config = NSImage.SymbolConfiguration(paletteColors: [.labelColor])
+        return base.withSymbolConfiguration(config) ?? base
+    }
+
+    private static func categoryIcon(accessibility: String?) -> NSImage {
+        guard let base = NSImage(systemSymbolName: "folder",
+                                 accessibilityDescription: accessibility) else {
             return NSImage()
         }
         let config = NSImage.SymbolConfiguration(paletteColors: [.labelColor])

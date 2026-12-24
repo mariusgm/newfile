@@ -8,6 +8,7 @@ final class SettingsStore {
 
     private enum Key {
         static let fileTypes = "fileTypes"
+        static let categories = "categories"
         static let submenu = "useRightClickSubmenu"
         static let schema = "schemaVersion"
         static let pendingOpenPreferences = "pendingOpenPreferences"
@@ -49,6 +50,20 @@ final class SettingsStore {
 
     var enabledTypes: [FileTypeEntry] {
         fileTypes.filter { $0.enabled }
+    }
+
+    var categories: [FileTypeCategory] {
+        get {
+            guard let data = defaults.data(forKey: Key.categories),
+                  let decoded = try? JSONDecoder().decode([FileTypeCategory].self, from: data) else {
+                return []
+            }
+            return decoded
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(data, forKey: Key.categories)
+        }
     }
 
     var useRightClickSubmenu: Bool {
