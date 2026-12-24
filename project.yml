@@ -44,6 +44,7 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSApplicationCategoryType: public.app-category.utilities
         LSUIElement: false
+        NewFileAppGroupID: $(DEVELOPMENT_TEAM).dev.newfile.NewFile
         NSHumanReadableCopyright: "Copyright © 2026 mariusgm. MIT licensed."
         SUFeedURL: https://newfile.dev/appcast.xml
         SUPublicEDKey: VNFrAAvp01AWAL4Fiu+UqH9avAFZGy+vEgf9G9Ri3nk= # gitleaks:allow (Sparkle EdDSA public key, safe to commit)
@@ -75,6 +76,7 @@ targets:
         CFBundleDisplayName: NewFile Extension
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NewFileAppGroupID: $(DEVELOPMENT_TEAM).dev.newfile.NewFile
         NSExtension:
           NSExtensionPointIdentifier: com.apple.FinderSync
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync

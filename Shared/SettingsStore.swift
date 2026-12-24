@@ -1,10 +1,27 @@
 import Foundation
 
 final class SettingsStore {
+    static let defaultAppGroupID = "Q7VD7MTRL8.dev.newfile.NewFile"
+
     // macOS requires app-group IDs to be Team-ID-prefixed; an iOS-style
     // "group." identifier makes containermanagerd gate the shared container
-    // behind TCC (host-app prompt + extension rejection). Team ID: Q7VD7MTRL8.
-    static let appGroupID = "Q7VD7MTRL8.dev.newfile.NewFile"
+    // behind TCC (host-app prompt + extension rejection).
+    // Resolved from Info.plist ($(DEVELOPMENT_TEAM).dev.newfile.NewFile) so
+    // any signing team matches its own entitlements instead of hardcoding one.
+    static let appGroupID: String = resolveAppGroupID(
+        configured: Bundle(for: SettingsStore.self)
+            .object(forInfoDictionaryKey: "NewFileAppGroupID") as? String
+    )
+
+    static func resolveAppGroupID(configured: String?) -> String {
+        guard let trimmed = configured?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty,
+              !trimmed.hasPrefix("."),
+              !trimmed.contains("$(") else {
+            return defaultAppGroupID
+        }
+        return trimmed
+    }
 
     private enum Key {
         static let fileTypes = "fileTypes"

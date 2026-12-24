@@ -15,12 +15,13 @@
         <string>/Volumes/</string>
         <string>/private/tmp/</string>
     </array>
-    <!-- macOS app-group containers MUST be prefixed with the Team ID, or
-         containermanagerd treats the container as TCC-protected and REJECTS
-         the extension's access (empty settings -> no menu). Team ID: Q7VD7MTRL8. -->
+    <!-- macOS app-group containers MUST be prefixed with the signing Team ID,
+         or containermanagerd treats the container as TCC-protected and REJECTS
+         the extension's access (empty settings -> no menu). Resolved from
+         DEVELOPMENT_TEAM so local builds match their own signing team. -->
     <key>com.apple.security.application-groups</key>
     <array>
-        <string>Q7VD7MTRL8.dev.newfile.NewFile</string>
+        <string>$(DEVELOPMENT_TEAM).dev.newfile.NewFile</string>
     </array>
 </dict>
 </plist>

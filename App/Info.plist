@@ -26,6 +26,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<false/>
+	<key>NewFileAppGroupID</key>
+	<string>$(DEVELOPMENT_TEAM).dev.newfile.NewFile</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 mariusgm. MIT licensed.</string>
 	<key>SUEnableAutomaticChecks</key>

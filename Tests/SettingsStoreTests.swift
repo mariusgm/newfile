@@ -195,4 +195,22 @@ final class SettingsStoreTests: XCTestCase {
         let types = store.fileTypes
         XCTAssertEqual(types.map(\.ext), SeedPresets.builtIns.map(\.ext))
     }
+
+    func testResolveAppGroupID_usesConfiguredTeamPrefixedID() {
+        XCTAssertEqual(
+            SettingsStore.resolveAppGroupID(configured: "ABC1234567.dev.newfile.NewFile"),
+            "ABC1234567.dev.newfile.NewFile"
+        )
+    }
+
+    func testResolveAppGroupID_fallsBackWhenMissingOrUnexpanded() {
+        XCTAssertEqual(SettingsStore.resolveAppGroupID(configured: nil), SettingsStore.defaultAppGroupID)
+        XCTAssertEqual(SettingsStore.resolveAppGroupID(configured: ""), SettingsStore.defaultAppGroupID)
+        XCTAssertEqual(SettingsStore.resolveAppGroupID(configured: "   "), SettingsStore.defaultAppGroupID)
+        XCTAssertEqual(SettingsStore.resolveAppGroupID(configured: ".dev.newfile.NewFile"), SettingsStore.defaultAppGroupID)
+        XCTAssertEqual(
+            SettingsStore.resolveAppGroupID(configured: "$(DEVELOPMENT_TEAM).dev.newfile.NewFile"),
+            SettingsStore.defaultAppGroupID
+        )
+    }
 }
