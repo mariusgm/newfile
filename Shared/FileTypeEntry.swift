@@ -8,6 +8,7 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
     var template: String
     var enabled: Bool
     var isBuiltIn: Bool
+    var categoryID: UUID?
 
     init(
         id: UUID = UUID(),
@@ -16,7 +17,8 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
         displayName: String,
         template: String = "",
         enabled: Bool = false,
-        isBuiltIn: Bool = false
+        isBuiltIn: Bool = false,
+        categoryID: UUID? = nil
     ) {
         self.id = id
         self.ext = ext
@@ -25,6 +27,7 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
         self.template = template
         self.enabled = enabled
         self.isBuiltIn = isBuiltIn
+        self.categoryID = categoryID
     }
 
     /// Menu label shown in Finder. Falls back to a label derived from the
@@ -61,5 +64,67 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
             throw ValidationError.badCharacters
         }
         return s
+    }
+}
+
+/// User-defined submenu folder used to group file types when
+/// "Group enabled types in a submenu" is enabled.
+struct FileTypeCategory: Codable, Identifiable, Equatable, Hashable {
+    var id: UUID
+    var name: String
+
+    init(id: UUID = UUID(), name: String) {
+        self.id = id
+        self.name = name
+    }
+
+    /// Trimmed title shown in the Finder submenu, or nil if blank.
+    var menuTitle: String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+}
+
+/// Pure grouping helper that maps enabled file types + ordered categories into
+/// the top-level items and nested category submenus shown in Finder.
+struct FileTypeMenuGrouping: Equatable {
+    struct CategorySection: Equatable {
+        let category: FileTypeCategory
+        let title: String
+        let entries: [FileTypeEntry]
+    }
+
+    let topLevel: [FileTypeEntry]
+    let sections: [CategorySection]
+
+    /// Groups `entries` (assumed already filtered to enabled, or filters defensively)
+    /// into top-level rows and non-empty category sections.
+    ///
+    /// Categories with a blank name or zero enabled types are omitted; enabled types
+    /// referencing a missing or blank-named category fall back to `topLevel` so an
+    /// enabled type never vanishes from the Finder menu.
+    static func build(
+        entries: [FileTypeEntry],
+        categories: [FileTypeCategory]
+    ) -> FileTypeMenuGrouping {
+        let enabledEntries = entries.filter { $0.enabled }
+        let namedCategories: [(category: FileTypeCategory, title: String)] = categories.compactMap { cat in
+            guard let title = cat.menuTitle else { return nil }
+            return (cat, title)
+        }
+        let validIDs = Set(namedCategories.map { $0.category.id })
+
+        let topLevel = enabledEntries.filter { entry in
+            guard let cid = entry.categoryID else { return true }
+            return !validIDs.contains(cid)
+        }
+
+        let sections: [CategorySection] = namedCategories.compactMap { item in
+            let members = enabledEntries.filter { $0.categoryID == item.category.id }
+            guard !members.isEmpty else { return nil }
+            return CategorySection(category: item.category, title: item.title, entries: members)
+        }
+
+        return FileTypeMenuGrouping(topLevel: topLevel, sections: sections)
     }
 }

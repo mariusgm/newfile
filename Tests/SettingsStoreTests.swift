@@ -195,4 +195,31 @@ final class SettingsStoreTests: XCTestCase {
         let types = store.fileTypes
         XCTAssertEqual(types.map(\.ext), SeedPresets.builtIns.map(\.ext))
     }
+
+    func testCategories_defaultEmpty() {
+        let (store, _) = makeStore()
+        XCTAssertTrue(store.categories.isEmpty)
+    }
+
+    func testCategories_roundTripAndPreserveEntryAssignment() {
+        let (store, _) = makeStore()
+        let dev = FileTypeCategory(name: "dev")
+        let docs = FileTypeCategory(name: "documents")
+        store.categories = [dev, docs]
+
+        var types = store.fileTypes
+        let jsonIdx = types.firstIndex { $0.ext == "json" }!
+        types[jsonIdx].enabled = true
+        types[jsonIdx].categoryID = dev.id
+        store.fileTypes = types
+
+        XCTAssertEqual(store.categories, [dev, docs])
+        XCTAssertEqual(store.fileTypes.first { $0.ext == "json" }?.categoryID, dev.id)
+    }
+
+    func testCategories_corruptedJSONFallsBackToEmpty() {
+        let (store, defaults) = makeStore()
+        defaults.set(Data("bad json".utf8), forKey: "categories")
+        XCTAssertTrue(store.categories.isEmpty)
+    }
 }
