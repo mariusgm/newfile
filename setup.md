@@ -1,6 +1,6 @@
 # NewFile — build, sign, and ship
 
-This guide covers what you need to do *beyond* `xcodegen generate && xcodebuild` to produce a distributable build of NewFile. The repo as scaffolded builds and runs locally with ad-hoc codesigning; for distribution you need a real signing identity, notarization, and a DMG.
+This guide covers what you need to do *beyond* `xcodegen generate && xcodebuild` to produce a distributable build of NewFile. The repo as scaffolded builds and runs locally with ad-hoc codesigning; for distribution (and for persisting/syncing settings with Finder via the App Group) you need a real signing identity, and for distribution outside your machine, notarization and a DMG.
 
 ## Prerequisites
 
@@ -20,7 +20,7 @@ open NewFile.xcodeproj
 
 In Xcode:
 1. Select the **NewFile** target → **Signing & Capabilities** tab.
-2. Set your **Team** (your Apple Developer team) for both `NewFile` and `NewFileExtension` targets.
+2. Set your **Team** (your Apple Developer team) and **Signing Certificate: Development** for both `NewFile` and `NewFileExtension` targets. The App Group ID (`$(DEVELOPMENT_TEAM).dev.newfile.NewFile`) automatically follows your selected team. Avoid *Sign to Run Locally* (ad-hoc signing), which has no Team ID and causes macOS to reject App Group access.
 3. Bundle IDs are pre-set as `dev.newfile.NewFile` and `dev.newfile.NewFile.NewFileExtension` — change the prefix in `project.yml` if you want to ship under your own ID.
 
 ## Local build (no signing)
@@ -40,6 +40,8 @@ Output app: `~/Library/Developer/Xcode/DerivedData/NewFile-*/Build/Products/Debu
 ## Run locally
 
 After building, copy the `.app` to `/Applications` and launch it once. macOS registers the embedded Finder Sync extension only after the host app is launched at least once from `/Applications`.
+
+> If you already have the official `NewFile.app` installed in `/Applications`, quit and remove it (or disable its extension) before copying your local build there — macOS only activates one Finder Sync extension per bundle ID, and apps signed by different teams cannot share an App Group container.
 
 Then:
 1. **System Settings → General → Login Items & Extensions** → enable "NewFile Extension"
@@ -110,20 +112,19 @@ Upload `build/NewFile.dmg` to a GitHub Release.
 
 ### App Group provisioning
 
-Both the host app (`dev.newfile.NewFile`) and the extension (`dev.newfile.NewFile.NewFileExtension`) must include the App Group `Q7VD7MTRL8.dev.newfile.NewFile` in their provisioning profiles.
+Both the host app (`dev.newfile.NewFile`) and the extension (`dev.newfile.NewFile.NewFileExtension`) use the App Group `$(DEVELOPMENT_TEAM).dev.newfile.NewFile` (`Q7VD7MTRL8.dev.newfile.NewFile` for official releases).
 
-> **The App Group MUST be Team-ID-prefixed** (`Q7VD7MTRL8.<…>`). macOS treats a non-prefixed,
+> **The App Group MUST be Team-ID-prefixed** (`<TEAM_ID>.<…>`). macOS treats a non-prefixed,
 > iOS-style `group.<…>` id as a TCC-protected container: the host app gets an "access data from
 > other apps" prompt and the Finder extension is hard-REJECTED (empty menu). This was the v0.2.1 fix —
 > do not revert the prefix. (verified: `containermanagerd … APPROVED`.)
 
-With `CODE_SIGN_STYLE: Automatic` Xcode handles registration. For Release / Developer ID, pass
-`-allowProvisioningUpdates` to `xcodebuild … archive` and the group auto-registers. If it errors:
+With `CODE_SIGN_STYLE: Automatic` Xcode handles registration. For Release / Developer ID, pass `-allowProvisioningUpdates` to `xcodebuild … archive` and the group auto-registers. If it errors:
 
-1. In the Apple Developer portal, create the App Group `Q7VD7MTRL8.dev.newfile.NewFile` once.
+1. In the Apple Developer portal, create the App Group `<YOUR_TEAM_ID>.dev.newfile.NewFile` once.
 2. Add it to both bundle IDs.
 3. Regenerate the provisioning profiles and download.
-4. The entitlements files in this repo (`App/NewFile.entitlements`, `Extension/NewFileExtension.entitlements`) already declare the group; verify after `xcodegen generate`.
+4. The entitlements files in this repo (`App/NewFile.entitlements`, `Extension/NewFileExtension.entitlements`) already declare `$(DEVELOPMENT_TEAM).dev.newfile.NewFile`; verify after `xcodegen generate`.
 
 If the host app launches and shows "NewFile is misconfigured", the App Group is unreachable — usually a profile / entitlement mismatch.
 
