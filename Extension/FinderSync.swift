@@ -156,7 +156,7 @@ final class FinderSync: FIFinderSync {
             keyEquivalent: ""
         )
         item.target = self
-        item.image = Self.menuIcon()
+        item.image = IconResolver.menuImage(for: entry, accessibilityDescription: entry.menuTitle)
         item.tag = menuEntrySnapshot.count
         menuEntrySnapshot.append(entry)
         menu.addItem(item)
@@ -171,12 +171,7 @@ final class FinderSync: FIFinderSync {
     }
 
     private static func menuIcon() -> NSImage {
-        guard let base = NSImage(systemSymbolName: "square.and.pencil",
-                                 accessibilityDescription: "New File") else {
-            return NSImage()
-        }
-        let config = NSImage.SymbolConfiguration(paletteColors: [.labelColor])
-        return base.withSymbolConfiguration(config) ?? base
+        IconResolver.menuImage(symbolName: "square.and.pencil", accessibilityDescription: "New File")
     }
 
     // MARK: - Actions

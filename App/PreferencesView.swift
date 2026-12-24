@@ -134,7 +134,7 @@ struct PreferencesView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 660, minHeight: 560)
+        .frame(minWidth: 700, minHeight: 560)
         .background(InitialFocusClearer())
     }
 
@@ -146,6 +146,9 @@ struct PreferencesView: View {
                 .frame(width: FileTypeRow.handleColumnWidth + 8 + FileTypeRow.toggleColumnWidth,
                        alignment: .trailing)
                 .help("Checked types appear in the Finder menu")
+            Text("Icon")
+                .frame(width: FileTypeRow.iconColumnWidth, alignment: .center)
+                .help("Icon shown in the Finder menu. Click to change.")
             Text("Extension")
                 .frame(width: 110, alignment: .leading)
             Text("Menu Label")

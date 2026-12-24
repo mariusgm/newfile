@@ -32,7 +32,7 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         let win = NSWindow(contentViewController: NSHostingController(rootView: view))
         win.title = "NewFile Settings"
         win.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        win.setContentSize(NSSize(width: 660, height: 560))
+        win.setContentSize(NSSize(width: 700, height: 560))
         win.isReleasedWhenClosed = false
         win.delegate = self
         if !win.setFrameUsingName(Self.frameName) { win.center() }

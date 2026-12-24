@@ -16,8 +16,14 @@ struct FileTypeRow: View {
 
     static let handleColumnWidth: CGFloat = 20
     static let toggleColumnWidth: CGFloat = 20
+    static let iconColumnWidth: CGFloat = 36
     static let templateColumnWidth: CGFloat = 56
     static let deleteColumnWidth: CGFloat = 24
+
+    /// Leading offset aligning secondary lines (error notice, filename preview)
+    /// directly underneath the Extension column.
+    private static let extensionLeadingInset: CGFloat =
+        handleColumnWidth + 8 + toggleColumnWidth + 8 + iconColumnWidth + 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -59,7 +65,7 @@ struct FileTypeRow: View {
                 .foregroundStyle(.secondary)
         }
         .font(.caption)
-        .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+        .padding(.leading, Self.extensionLeadingInset)
     }
 
     private var consequence: Text {
@@ -80,7 +86,7 @@ struct FileTypeRow: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .truncationMode(.middle)
-            .padding(.leading, Self.handleColumnWidth + 8 + Self.toggleColumnWidth + 8)
+            .padding(.leading, Self.extensionLeadingInset)
             .help("If a file with this name already exists, the new file gets a number.")
             .accessibilityLabel(preview.isHidden
                 ? "Creates \(preview.filename), a hidden file"
@@ -99,6 +105,9 @@ struct FileTypeRow: View {
                 .disabled(!extIsValid)
                 .help(extIsValid ? "Show in the Finder menu"
                                  : "Enter a valid extension first")
+
+            IconPickerButton(item: $entry, accessibilityItemLabel: entry.menuTitle)
+                .frame(width: Self.iconColumnWidth)
 
             extensionField
                 .frame(width: 110, alignment: .leading)

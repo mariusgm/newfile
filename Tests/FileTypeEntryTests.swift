@@ -55,10 +55,31 @@ final class FileTypeEntryTests: XCTestCase {
         let original = FileTypeEntry(
             id: id, ext: "md", baseName: "Untitled",
             displayName: "New Markdown", template: "# Hello\n",
-            enabled: true, isBuiltIn: false
+            enabled: true, isBuiltIn: false, iconName: "star"
         )
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(FileTypeEntry.self, from: data)
         XCTAssertEqual(decoded, original)
+    }
+
+    func testCodable_decodesLegacyJSONWithoutIconName() throws {
+        let id = UUID()
+        let json = """
+        {
+            "id": "\(id.uuidString)",
+            "ext": "md",
+            "baseName": "Untitled",
+            "displayName": "New Markdown",
+            "template": "",
+            "enabled": true,
+            "isBuiltIn": true
+        }
+        """
+        let decoded = try JSONDecoder().decode(FileTypeEntry.self, from: Data(json.utf8))
+        XCTAssertEqual(decoded.id, id)
+        XCTAssertEqual(decoded.ext, "md")
+        XCTAssertNil(decoded.iconName)
+        XCTAssertFalse(decoded.hasCustomIcon)
+        XCTAssertEqual(decoded.resolvedIconName, "note.text")
     }
 }
