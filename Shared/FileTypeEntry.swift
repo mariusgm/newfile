@@ -8,6 +8,8 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
     var template: String
     var enabled: Bool
     var isBuiltIn: Bool
+    /// User-chosen SF Symbol name, or `nil` to automatically infer from `ext`.
+    var iconName: String?
 
     init(
         id: UUID = UUID(),
@@ -16,7 +18,8 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
         displayName: String,
         template: String = "",
         enabled: Bool = false,
-        isBuiltIn: Bool = false
+        isBuiltIn: Bool = false,
+        iconName: String? = nil
     ) {
         self.id = id
         self.ext = ext
@@ -25,6 +28,7 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
         self.template = template
         self.enabled = enabled
         self.isBuiltIn = isBuiltIn
+        self.iconName = iconName
     }
 
     /// Menu label shown in Finder. Falls back to a label derived from the
@@ -61,5 +65,11 @@ struct FileTypeEntry: Codable, Identifiable, Equatable, Hashable {
             throw ValidationError.badCharacters
         }
         return s
+    }
+}
+
+extension FileTypeEntry: IconRepresentable {
+    var iconSubject: IconSubject {
+        .fileType(ext: ext)
     }
 }
