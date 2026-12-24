@@ -229,7 +229,7 @@ struct PreferencesView: View {
                     }
                     .padding(.vertical, 8)
                 }
-                .onChange(of: newlyAddedCategoryID) { _, newID in
+                .onChange(of: newlyAddedCategoryID) { newID in
                     guard let newID else { return }
                     withAnimation {
                         scrollProxy.scrollTo(newID, anchor: .bottom)
