@@ -16,7 +16,7 @@ struct FileTypeRow: View {
 
     static let handleColumnWidth: CGFloat = 20
     static let toggleColumnWidth: CGFloat = 20
-    static let templateColumnWidth: CGFloat = 56
+    static let templateColumnWidth: CGFloat = 92
     static let deleteColumnWidth: CGFloat = 24
 
     var body: some View {
@@ -64,18 +64,15 @@ struct FileTypeRow: View {
 
     private var consequence: Text {
         guard let heldSavedExt else { return Text("Until then, this type isn't saved.") }
-        return Text("Until then, Finder keeps using ")
-            + Text(".\(heldSavedExt)").font(.system(.caption, design: .monospaced))
-            + Text(".")
+        return Text("Until then, Finder keeps using .\(Text(heldSavedExt).font(.system(.caption, design: .monospaced))).")
     }
 
     /// Secondary line, shown while the extension or filename field is being
     /// edited: the first file Finder would create from the current values.
     /// Same naming rule as the extension (FilenameGenerator.filename).
     private func filenamePreview(_ preview: FilenameGenerator.Preview) -> some View {
-        (Text("Creates: ")
-         + Text(preview.filename).font(.system(.caption, design: .monospaced))
-         + Text(preview.isHidden ? " · hidden file" : ""))
+        let filename = Text(preview.filename).font(.system(.caption, design: .monospaced))
+        return (preview.isHidden ? Text("Creates: \(filename) (hidden file)") : Text("Creates: \(filename)"))
             .font(.caption)
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -97,16 +94,16 @@ struct FileTypeRow: View {
                 .labelsHidden()
                 .frame(width: Self.toggleColumnWidth)
                 .disabled(!extIsValid)
-                .help(extIsValid ? "Show in the Finder menu"
-                                 : "Enter a valid extension first")
+                .help(extIsValid ? L10n.text("Show in the Finder menu")
+                                 : L10n.text("Enter a valid extension first"))
 
             extensionField
                 .frame(width: 110, alignment: .leading)
 
             TextField(
                 "menu label",
-                text: $entry.displayName,
-                prompt: Text(FileTypeEntry.derivedDisplayName(ext: entry.ext))
+                text: $entry.editableDisplayName,
+                prompt: Text(entry.defaultMenuTitle())
             )
             .textFieldStyle(.roundedBorder)
             .frame(maxWidth: .infinity)
@@ -115,7 +112,7 @@ struct FileTypeRow: View {
             TextField(
                 "filename",
                 text: $entry.baseName,
-                prompt: Text(entry.ext.isEmpty ? "filename" : ".\(entry.ext)")
+                prompt: entry.ext.isEmpty ? Text("filename") : Text(".\(entry.ext)")
             )
             .textFieldStyle(.roundedBorder)
             .focused($baseNameFocused)
@@ -155,13 +152,13 @@ struct FileTypeRow: View {
     }
 
     private var templateButton: some View {
-        Button(entry.template.isEmpty ? "Add…" : "Edit…") {
+        Button(entry.template.isEmpty ? L10n.text("Add…") : L10n.text("Edit…")) {
             showTemplateEditor = true
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
         .tint(entry.template.isEmpty ? nil : Color.accentColor)
-        .help(entry.template.isEmpty ? "Add starter template" : "Edit starter template")
+        .help(entry.template.isEmpty ? L10n.text("Add starter template") : L10n.text("Edit starter template"))
     }
 
     @ViewBuilder
@@ -214,9 +211,9 @@ struct FileTypeRow: View {
 
     private func errorMessage(_ error: FileTypeEntry.ValidationError) -> String {
         switch error {
-        case .empty: return "Enter an extension."
-        case .tooLong: return "Use at most 16 characters."
-        case .badCharacters: return "Use only A–Z, 0–9, dots, dashes and underscores."
+        case .empty: return L10n.text("Enter an extension.")
+        case .tooLong: return L10n.text("Use at most 16 characters.")
+        case .badCharacters: return L10n.text("Use only A–Z, 0–9, dots, dashes and underscores.")
         }
     }
 }

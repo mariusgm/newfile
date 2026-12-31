@@ -85,6 +85,8 @@ struct PreferencesView: View {
                 Button("+ Add Type…") { vm.addCustomType() }
             }
 
+            LanguagePicker().fixedSize()
+
             columnHeaders
 
             // Plain ScrollView, not List: the NSTableView row machinery behind
@@ -93,7 +95,7 @@ struct PreferencesView: View {
                 VStack(spacing: 0) {
                     ForEach($vm.fileTypes) { $entry in
                         if !entry.isBuiltIn && isFirstCustom(entry, in: vm.fileTypes) {
-                            sectionHeader("Custom Types")
+                            sectionHeader(L10n.text("Custom Types"))
                         }
                         FileTypeRow(
                             entry: $entry,
@@ -134,7 +136,7 @@ struct PreferencesView: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 660, minHeight: 560)
+        .frame(minWidth: 730, minHeight: 600)
         .background(InitialFocusClearer())
     }
 

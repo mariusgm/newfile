@@ -28,10 +28,10 @@ final class FinderSync: FIFinderSync {
 
     override var toolbarItemName: String { "NewFile" }
 
-    override var toolbarItemToolTip: String { "Create a new file in this folder" }
+    override var toolbarItemToolTip: String { L10n.text("Create a new file in this folder") }
 
     override var toolbarItemImage: NSImage {
-        Self.toolbarIcon(accessibility: "New File")
+        Self.toolbarIcon(accessibility: L10n.text("New File"))
     }
 
     // MARK: - Menus
@@ -90,7 +90,7 @@ final class FinderSync: FIFinderSync {
             return menu
         }
         if settings?.useRightClickSubmenu == true {
-            let parent = NSMenuItem(title: "New File", action: nil, keyEquivalent: "")
+            let parent = NSMenuItem(title: L10n.text("New File"), action: nil, keyEquivalent: "")
             parent.image = Self.menuIcon()
             let sub = NSMenu(title: "")
             for entry in entries { addRow(for: entry, to: sub) }
@@ -104,7 +104,7 @@ final class FinderSync: FIFinderSync {
 
     private func appendCustomizeRow(to menu: NSMenu) {
         let item = NSMenuItem(
-            title: "Customize…",
+            title: L10n.text("Customize…"),
             action: #selector(openPreferences(_:)),
             keyEquivalent: ""
         )
@@ -114,7 +114,7 @@ final class FinderSync: FIFinderSync {
 
     private func appendEmptyRow(to menu: NSMenu) {
         let item = NSMenuItem(
-            title: "Enable a file type in NewFile…",
+            title: L10n.text("Enable a file type in NewFile…"),
             action: #selector(openPreferences(_:)),
             keyEquivalent: ""
         )
@@ -172,7 +172,7 @@ final class FinderSync: FIFinderSync {
 
     private static func menuIcon() -> NSImage {
         guard let base = NSImage(systemSymbolName: "square.and.pencil",
-                                 accessibilityDescription: "New File") else {
+                                 accessibilityDescription: L10n.text("New File")) else {
             return NSImage()
         }
         let config = NSImage.SymbolConfiguration(paletteColors: [.labelColor])

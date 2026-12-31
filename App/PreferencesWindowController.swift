@@ -29,8 +29,9 @@ final class PreferencesWindowController: NSObject, NSWindowDelegate {
         let view = PreferencesView(vm: model, onDone: { [weak self] in
             self?.window?.performClose(nil)
         })
-        let win = NSWindow(contentViewController: NSHostingController(rootView: view))
-        win.title = "NewFile Settings"
+        let localized = view.environment(\.locale, Locale(identifier: L10n.appLanguage.rawValue))
+        let win = NSWindow(contentViewController: NSHostingController(rootView: localized))
+        win.title = L10n.text("NewFile Settings")
         win.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         win.setContentSize(NSSize(width: 660, height: 560))
         win.isReleasedWhenClosed = false

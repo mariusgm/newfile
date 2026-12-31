@@ -45,9 +45,9 @@ struct ContentView: View {
     /// versions keep the original path.
     private static var extensionSettingsPath: String {
         if #available(macOS 27, *) {
-            return "System Settings → General → Login Items & Extensions → Extensions → By Category → ⓘ next to File Providers → turn on NewFile."
+            return L10n.text("System Settings → General → Login Items & Extensions → Extensions → By Category → ⓘ next to File Providers → turn on NewFile.")
         }
-        return "System Settings → General → Login Items & Extensions → Added Extensions → toggle NewFile Extension."
+        return L10n.text("System Settings → General → Login Items & Extensions → Added Extensions → toggle NewFile Extension.")
     }
 
     var body: some View {
@@ -59,12 +59,12 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 28) {
                     StepView(
                         badge: .number(1, isComplete: status.extensionEnabled),
-                        title: "Enable the Finder extension",
+                        title: L10n.text("Enable the Finder extension"),
                         description: .path(Self.extensionSettingsPath),
                         primaryButton: PrimaryButton(
                             title: status.extensionEnabled
-                                ? "Manage in System Settings"
-                                : "Open Login Items & Extensions",
+                                ? L10n.text("Manage in System Settings")
+                                : L10n.text("Open Login Items & Extensions"),
                             action: openExtensionsSettings,
                             prominent: !status.extensionEnabled
                         )
@@ -73,15 +73,15 @@ struct ContentView: View {
                     // the extension actually fired end to end.
                     StepView(
                         badge: .number(2, isComplete: status.hasUsedAction),
-                        title: "Add and customize file types",
+                        title: L10n.text("Add and customize file types"),
                         description: .twoLine(
-                            primary: "Choose which file types appear when you right-click in a Finder window.",
+                            primary: L10n.text("Choose which file types appear when you right-click in a Finder window."),
                             secondary: status.hasUsedAction
-                                ? "Working — NewFile has created a file from Finder."
-                                : "Then right-click in any folder → New Text File. The check appears once NewFile creates a file."
+                                ? L10n.text("Working — NewFile has created a file from Finder.")
+                                : L10n.text("Then right-click in any folder → New Text File. The check appears once NewFile creates a file.")
                         ),
                         primaryButton: PrimaryButton(
-                            title: "Customize File Types…",
+                            title: L10n.text("Customize File Types…"),
                             action: { PreferencesWindowController.shared.show() },
                             // One loud button at a time: step 1 owns it until the
                             // extension is on.
@@ -91,11 +91,11 @@ struct ContentView: View {
                 }
                 StepView(
                     badge: .optional,
-                    title: "Add a toolbar button",
-                    titlePrefix: "OPTIONAL",
+                    title: L10n.text("Add a toolbar button"),
+                    titlePrefix: L10n.text("OPTIONAL"),
                     description: .pathWithNote(
-                        path: "Open a Finder window → View → Customize Toolbar… → drag the NewFile icon into the toolbar.",
-                        note: "Use the toolbar button in iCloud Drive folders — macOS hides right-click items from other apps there."
+                        path: L10n.text("Open a Finder window → View → Customize Toolbar… → drag the NewFile icon into the toolbar."),
+                        note: L10n.text("Use the toolbar button in iCloud Drive folders — macOS hides right-click items from other apps there.")
                     ),
                     primaryButton: nil
                 )
@@ -290,9 +290,9 @@ private struct StepBadge: View {
     private var accessibilityLabel: String {
         switch kind {
         case .number(let n, let done):
-            return done ? "Step \(n), complete" : "Step \(n)"
+            return done ? L10n.format("Step %ld, complete", n) : L10n.format("Step %ld", n)
         case .optional:
-            return "Optional step"
+            return L10n.text("Optional step")
         }
     }
 }

@@ -8,16 +8,13 @@ import AppKit
 enum UninstallHelper {
     static func run() {
         let confirm = NSAlert()
-        confirm.messageText = "Uninstall NewFile?"
-        confirm.informativeText = """
-            This turns off the Finder extension and reveals NewFile in Finder \
-            so you can drag it to the Trash. Nothing is deleted automatically.
-            """
+        confirm.messageText = L10n.text("Uninstall NewFile?")
+        confirm.informativeText = L10n.text("This turns off the Finder extension and reveals NewFile in Finder so you can drag it to the Trash. Nothing is deleted automatically.")
         confirm.alertStyle = .warning
-        confirm.addButton(withTitle: "Continue")
-        confirm.addButton(withTitle: "Cancel")
+        confirm.addButton(withTitle: L10n.text("Continue"))
+        confirm.addButton(withTitle: L10n.text("Cancel"))
         let removeSettings = NSButton(
-            checkboxWithTitle: "Also remove my saved file types",
+            checkboxWithTitle: L10n.text("Also remove my saved file types"),
             target: nil, action: nil
         )
         removeSettings.state = .off
@@ -40,9 +37,9 @@ enum UninstallHelper {
         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
 
         let done = NSAlert()
-        done.messageText = "Finder extension disabled"
-        done.informativeText = "To finish, drag NewFile to the Trash. NewFile will now quit."
-        done.addButton(withTitle: "Quit NewFile")
+        done.messageText = L10n.text("Finder extension disabled")
+        done.informativeText = L10n.text("To finish, drag NewFile to the Trash. NewFile will now quit.")
+        done.addButton(withTitle: L10n.text("Quit NewFile"))
         done.runModal()
         NSApp.terminate(nil)
     }
