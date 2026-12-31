@@ -47,6 +47,11 @@ final class SettingsStore {
         }
     }
 
+    var language: AppLanguage {
+        get { AppLanguage(rawValue: defaults.string(forKey: "interfaceLanguage") ?? "") ?? .system }
+        set { defaults.set(newValue.rawValue, forKey: "interfaceLanguage") }
+    }
+
     var enabledTypes: [FileTypeEntry] {
         fileTypes.filter { $0.enabled }
     }

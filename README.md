@@ -49,6 +49,12 @@ Open System Settings → **General → Login Items & Extensions**, then:
 > If NewFile doesn't appear under File Providers on macOS 27, please
 > [open an issue](https://github.com/mariusgm/newfile/issues).
 
+## Interface language
+
+In **NewFile → Settings… → Language**, choose **Follow System** (the default), English, 简体中文, 繁體中文, Español, or Français. Reopen NewFile to apply the selection to its windows; Finder reads the shared preference the next time you open its menu. Unsupported system languages fall back to English if none of your preferred languages is supported.
+
+New presets use translated menu labels. Existing saved labels, filenames, and template contents stay unchanged.
+
 ## Add the toolbar button
 
 In any Finder window: **View → Customize Toolbar…** → drag the NewFile icon into the toolbar where you want it.

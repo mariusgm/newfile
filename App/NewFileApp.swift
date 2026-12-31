@@ -17,6 +17,7 @@ struct NewFileApp: App {
     var body: some Scene {
         WindowGroup("NewFile") {
             ContentView()
+                .environment(\.locale, Locale(identifier: L10n.appLanguage.rawValue))
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
@@ -25,23 +26,23 @@ struct NewFileApp: App {
             // read like "create a new file". The Dock icon reopens the window.
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") {
+                Button(L10n.text("Check for Updates…")) {
                     updaterController.checkForUpdates(nil)
                 }
                 Divider()
                 // Tip link only: opens the GitHub Sponsors page in the browser.
                 // Leave it out of any Mac App Store build (App Review 3.1.1).
-                Button("Support NewFile…") {
+                Button(L10n.text("Support NewFile…")) {
                     NSWorkspace.shared.open(Self.sponsorsURL)
                 }
-                Button("Uninstall NewFile…") {
+                Button(L10n.text("Uninstall NewFile…")) {
                     UninstallHelper.run()
                 }
             }
             // One Settings window for every entry point (see
             // PreferencesWindowController); no SwiftUI Settings scene.
             CommandGroup(replacing: .appSettings) {
-                Button("Settings…") {
+                Button(L10n.text("Settings…")) {
                     PreferencesWindowController.shared.show()
                 }
                 .keyboardShortcut(",", modifiers: .command)
@@ -87,14 +88,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func verifyAppGroup() {
         if SettingsStore.appGroupStore() == nil {
             let alert = NSAlert()
-            alert.messageText = "NewFile is misconfigured"
-            alert.informativeText = """
-                NewFile can't reach its shared settings store. \
-                This usually means the app needs to be reinstalled. \
-                Settings won't sync between the app and the Finder extension until this is fixed.
-                """
+            alert.messageText = L10n.text("NewFile is misconfigured")
+            alert.informativeText = L10n.text("NewFile can't reach its shared settings store. This usually means the app needs to be reinstalled. Settings won't sync between the app and the Finder extension until this is fixed.")
             alert.alertStyle = .warning
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: L10n.text("OK"))
             alert.runModal()
         }
     }

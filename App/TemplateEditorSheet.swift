@@ -17,7 +17,7 @@ struct TemplateEditorSheet: View {
     }
 
     private var title: String {
-        extLabel.isEmpty ? "Template" : "Template for .\(extLabel)"
+        extLabel.isEmpty ? L10n.text("Template") : L10n.format("Template for .%@", extLabel)
     }
 
     private var trimmedBuffer: String {
@@ -31,11 +31,11 @@ struct TemplateEditorSheet: View {
         case "json":
             let ok = (try? JSONSerialization.jsonObject(
                 with: Data(trimmedBuffer.utf8), options: [.fragmentsAllowed])) != nil
-            return ok ? nil : "Not valid JSON yet — you can still save."
+            return ok ? nil : L10n.text("Not valid JSON yet — you can still save.")
         case "sh":
             return trimmedBuffer.hasPrefix("#!")
                 ? nil
-                : "Tip: shell scripts usually start with a shebang, e.g. #!/bin/sh"
+                : L10n.text("Tip: shell scripts usually start with a shebang, e.g. #!/bin/sh")
         default:
             return nil
         }
@@ -44,8 +44,8 @@ struct TemplateEditorSheet: View {
     private var helperText: String {
         if let warning { return warning }
         return extLabel.isEmpty
-            ? "The contents of every new file created with this type."
-            : "The contents of every new .\(extLabel) file created with this type."
+            ? L10n.text("The contents of every new file created with this type.")
+            : L10n.format("The contents of every new .%@ file created with this type.", extLabel)
     }
 
     /// macOS quarantines every file a sandboxed extension creates, and a
